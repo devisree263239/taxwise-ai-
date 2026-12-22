@@ -4,7 +4,7 @@ An AI-powered Indian income tax planning and optimisation web application built 
 
 ## Live Demo
 
-- **Frontend URL:** https://ais-pre-qtd4qjfujsq7ipours5rrr-1036438866340.asia-northeast1.run.app
+- **Frontend URL:https://tax-saving-assistant.ai.studio
 
 ## Features
 
