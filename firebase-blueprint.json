@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private taxpayer account metadata isolated per authenticated user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document path userId.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown inside the workspace.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address (private PII).",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "TaxPlan": {
+      "title": "Tax Plan",
+      "description": "Saved FY 2025-26 Indian income tax calculation scenario and summary owned by a single taxpayer.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent userId.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planName": {
+          "type": "string",
+          "description": "Human-readable name for the tax scenario.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "financialYear": {
+          "type": "string",
+          "description": "Financial year tag for the tax computation.",
+          "maxLength": 12,
+          "pattern": "^FY [0-9]{4}-[0-9]{2}$"
+        },
+        "recommendedRegime": {
+          "type": "string",
+          "enum": ["new", "old"],
+          "description": "Optimal tax regime calculated for this scenario."
+        },
+        "grossTotalIncome": {
+          "type": "number",
+          "description": "Gross annual income in INR."
+        },
+        "newRegimeTax": {
+          "type": "number",
+          "description": "Final tax payable under New Tax Regime in INR."
+        },
+        "oldRegimeTax": {
+          "type": "number",
+          "description": "Final tax payable under Old Tax Regime in INR."
+        },
+        "taxSavings": {
+          "type": "number",
+          "description": "Annual savings by choosing the recommended regime in INR."
+        },
+        "ageCategory": {
+          "type": "string",
+          "enum": ["below_60", "senior_60_79", "super_senior_80_plus"],
+          "description": "Age slab classification for Old Regime exemption limit."
+        },
+        "isSalaried": {
+          "type": "boolean",
+          "description": "Whether the taxpayer receives salaried or pension income."
+        },
+        "employmentSector": {
+          "type": "string",
+          "enum": ["private", "government"],
+          "description": "Employment sector for Section 80CCD(2) cap."
+        },
+        "cityType": {
+          "type": "string",
+          "enum": ["metro", "non_metro"],
+          "description": "Metro vs non-metro classification for HRA exemption."
+        },
+        "parentsAreSenior": {
+          "type": "boolean",
+          "description": "Whether parents are age 60+ for Section 80D limit."
+        },
+        "basicSalary": { "type": "number" },
+        "hraReceived": { "type": "number" },
+        "specialAllowances": { "type": "number" },
+        "savingsInterest": { "type": "number" },
+        "fdOtherInterest": { "type": "number" },
+        "rentalIncomeNet": { "type": "number" },
+        "businessIncome": { "type": "number" },
+        "otherTaxableIncome": { "type": "number" },
+        "annualRentPaid": { "type": "number" },
+        "professionalTax": { "type": "number" },
+        "sec80C": { "type": "number" },
+        "sec80CCD1B": { "type": "number" },
+        "sec80CCD2": { "type": "number" },
+        "sec80DSelf": { "type": "number" },
+        "sec80DParents": { "type": "number" },
+        "sec24bHomeLoanInterest": { "type": "number" },
+        "sec80EEducationLoan": { "type": "number" },
+        "sec80GDonations": { "type": "number" },
+        "secOtherDeductions": { "type": "number" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the tax plan was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the tax plan was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "planName",
+        "financialYear",
+        "recommendedRegime",
+        "grossTotalIncome",
+        "newRegimeTax",
+        "oldRegimeTax",
+        "taxSavings",
+        "ageCategory",
+        "isSalaried",
+        "employmentSector",
+        "cityType",
+        "parentsAreSenior",
+        "basicSalary",
+        "hraReceived",
+        "specialAllowances",
+        "savingsInterest",
+        "fdOtherInterest",
+        "rentalIncomeNet",
+        "businessIncome",
+        "otherTaxableIncome",
+        "annualRentPaid",
+        "professionalTax",
+        "sec80C",
+        "sec80CCD1B",
+        "sec80CCD2",
+        "sec80DSelf",
+        "sec80DParents",
+        "sec24bHomeLoanInterest",
+        "sec80EEducationLoan",
+        "sec80GDonations",
+        "secOtherDeductions",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private taxpayer account profile document readable and writable strictly by its verified owner."
+    },
+    "/users/{userId}/taxPlans/{planId}": {
+      "schema": { "$ref": "#/entities/TaxPlan" },
+      "description": "Saved FY 2025-26 tax planning scenarios owned strictly by the parent userId."
+    }
+  }
+}
