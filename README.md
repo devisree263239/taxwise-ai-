@@ -4,8 +4,7 @@ An AI-powered Indian income tax planning and optimisation web application built 
 
 ## Live Demo
 
-- **Working Frontend URL:** [https://ais-pre-qtd4qjfujsq7ipours5rrr-1036438866340.asia-northeast1.run.app](https://ais-pre-qtd4qjfujsq7ipours5rrr-1036438866340.asia-northeast1.run.app)
-
+- **Working Frontend URL:**https://tax-saving-assistant.ai.studio
 ## Features
 
 - **Fintech Dashboard & Regime Comparison:** Welcome hero banner, instant FY 2025–26 / FY 2024–25 switcher, 4 financial KPI cards, Old vs. New Tax Regime comparison charts, income distribution donut chart, deduction utilization summary, income-tax sensitivity curve, sample taxpayer profiles, and persistent recent calculation history.
