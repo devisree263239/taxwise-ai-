@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { User } from 'firebase/auth';
 import {
   Printer,
@@ -10,6 +10,7 @@ import {
   LogIn,
   Loader2,
   Check,
+  AlertTriangle,
 } from 'lucide-react';
 import { formatINR, type TaxComparison, type TaxInput } from '../lib/taxEngine';
 import { downloadTaxCsv, downloadTaxJson } from '../lib/exportUtils';
@@ -46,6 +47,10 @@ export function ReportsView({
   const [savedToast, setSavedToast] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  useEffect(() => {
+    setNewPlanName(input.planName);
+  }, [input.planName]);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     await onSaveCurrentPlan(newPlanName.trim() || input.planName);
@@ -72,7 +77,7 @@ export function ReportsView({
             Saved Plans &amp; Financial Reports
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Export printable FY 2025–26 reports or save multiple scenarios to your Google account.
+            Export printable {comparison.financialYear} reports or save multiple scenarios to your Google account.
           </p>
         </div>
 
@@ -113,7 +118,7 @@ export function ReportsView({
                 Save Scenarios to Cloud Storage
               </h2>
               <p className="text-sm text-slate-600">
-                Sign in with Google to store multiple FY 2025–26 scenarios privately and compare them side by side across devices.
+                Sign in with Google to store multiple {comparison.financialYear} scenarios privately and compare them side by side across devices.
               </p>
             </div>
             <button
@@ -141,7 +146,7 @@ export function ReportsView({
                     required
                     value={newPlanName}
                     onChange={(e) => setNewPlanName(e.target.value)}
-                    placeholder="e.g. Post-Appraisal FY 2025-26 Plan"
+                    placeholder={`e.g. Post-Appraisal ${comparison.financialYear} Plan`}
                     className="w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:ring-1 focus:ring-teal-700"
                   />
                 </div>
@@ -245,7 +250,9 @@ export function ReportsView({
       <article className="bg-white border border-slate-200 rounded-xl p-8 space-y-6 print-break-inside-avoid">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-200">
           <div>
-            <div className="text-xs font-medium text-teal-700">Financial Report · FY 2025–26 (AY 2026–27)</div>
+            <div className="text-xs font-medium text-teal-700">
+              TaxWise AI Financial Report · {comparison.financialYear} ({comparison.assessmentYear})
+            </div>
             <h2 className="text-xl font-semibold text-slate-900 mt-1">{input.planName}</h2>
             <p className="text-xs text-slate-500 mt-1">
               Generated {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} ·{' '}
@@ -392,8 +399,22 @@ export function ReportsView({
           </div>
         </div>
 
+        {comparison.unsupportedWarnings.length > 0 && (
+          <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 flex items-start gap-2.5 text-xs text-amber-900">
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <div className="font-semibold">Special Case Notices</div>
+              <ul className="list-disc pl-4 space-y-0.5">
+                {comparison.unsupportedWarnings.map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
         <p className="text-[11px] text-slate-500 pt-4 border-t border-slate-100 leading-relaxed">
-          Disclaimer: Prepared for educational tax planning for FY 2025–26 (AY 2026–27) based on Union Budget 2025 income tax slabs. Excludes special-rate capital gains (Sec 111A/112/112A), virtual digital assets, and surcharge exceptions. Verify figures with Form 16/AIS and a Chartered Accountant before filing ITR.
+          Disclaimer: Prepared for educational tax planning for {comparison.financialYear} ({comparison.assessmentYear}) based on applicable Income Tax Act slab rules. Excludes special-rate capital gains (Sec 111A/112/112A), virtual digital assets, and surcharge exceptions. Verify figures with Form 16/AIS and a Chartered Accountant before filing ITR.
         </p>
       </article>
     </div>

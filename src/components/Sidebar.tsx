@@ -23,13 +23,15 @@ interface SidebarProps {
   authBusy: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
+  financialYear: string;
+  assessmentYear: string;
 }
 
 const NAV_ITEMS: Array<{ id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'calculator', label: 'Tax Calculator', icon: Calculator },
   { id: 'optimiser', label: 'Optimiser', icon: SlidersHorizontal },
-  { id: 'advisor', label: 'AI Advisor', icon: MessageSquareText },
+  { id: 'advisor', label: 'TaxWise AI Chat', icon: MessageSquareText },
   { id: 'reports', label: 'Saved & Reports', icon: FileSpreadsheet },
   { id: 'guide', label: 'Tax Guide', icon: BookOpen },
 ];
@@ -43,16 +45,18 @@ export function Sidebar({
   authBusy,
   onSignIn,
   onSignOut,
+  financialYear,
+  assessmentYear,
 }: SidebarProps) {
   const navContent = (
-    <div className="flex flex-col h-full bg-[#0f172a] text-slate-200 select-none">
-      <div className="px-6 py-5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+    <div className="flex flex-col h-full bg-[#0b1224] text-slate-200 select-none">
+      <div className="px-6 py-5 border-b border-slate-800/90 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="font-display font-semibold text-base tracking-tight text-white whitespace-nowrap truncate">
-            Tax Saving Assistant
+            TaxWise AI
           </div>
           <div className="text-xs text-slate-400 mt-0.5 whitespace-nowrap">
-            FY 2025–26 · AY 2026–27
+            {financialYear} · {assessmentYear}
           </div>
         </div>
         <button
@@ -77,10 +81,11 @@ export function Sidebar({
                 onSelect(item.id);
                 onCloseMobile();
               }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-teal-700 text-white'
-                  : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
+                  ? 'bg-teal-700 text-white shadow-sm'
+                  : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -90,7 +95,7 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="p-4 border-t border-slate-800/80">
+      <div className="p-4 border-t border-slate-800/90">
         {user ? (
           <div className="space-y-3">
             <div className="min-w-0">
@@ -114,7 +119,7 @@ export function Sidebar({
         ) : (
           <div className="space-y-2.5">
             <p className="text-xs text-slate-400 leading-relaxed">
-              Sign in with Google to save tax plans and compare scenarios across sessions.
+              Sign in with Google to save tax scenarios privately across devices.
             </p>
             <button
               type="button"
@@ -140,7 +145,7 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex no-print">
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

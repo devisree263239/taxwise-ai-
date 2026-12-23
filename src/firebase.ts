@@ -94,7 +94,7 @@ export async function testConnection(): Promise<void> {
   }
 }
 
-export interface SavedTaxPlan extends TaxInput {
+export interface SavedTaxPlan extends Omit<TaxInput, 'financialYear'> {
   id: string;
   ownerId: string;
   financialYear: string;
@@ -179,7 +179,7 @@ function buildTaxPlanPayload(ownerId: string, input: TaxInput) {
   return {
     ownerId,
     planName: sanitized.planName,
-    financialYear: 'FY 2025-26',
+    financialYear: sanitized.financialYear || 'FY 2025-26',
     recommendedRegime: comparison.recommendedRegime,
     grossTotalIncome: comparison.newRegime.grossTotalIncome,
     newRegimeTax: comparison.newRegime.totalTaxPayable,

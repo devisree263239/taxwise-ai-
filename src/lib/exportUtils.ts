@@ -11,7 +11,7 @@ function escapeCsvCell(value: string | number): string {
 export function downloadTaxCsv(input: TaxInput): void {
   const comp = compareTaxRegimes(input);
   const rows: Array<[string, string | number, string | number]> = [
-    ['Metric / Component (FY 2025-26)', 'New Tax Regime (INR)', 'Old Tax Regime (INR)'],
+    [`Metric / Component (${comp.financialYear} / ${comp.assessmentYear})`, 'New Tax Regime (INR)', 'Old Tax Regime (INR)'],
     ['Plan Name', input.planName, input.planName],
     ['Gross Total Income', comp.newRegime.grossTotalIncome, comp.oldRegime.grossTotalIncome],
     ['Standard Deduction', comp.newRegime.standardDeduction, comp.oldRegime.standardDeduction],
@@ -45,7 +45,7 @@ export function downloadTaxCsv(input: TaxInput): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `tax-report-fy2025-26-${input.planName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'plan'}.csv`;
+  a.download = `taxwise-report-${comp.financialYear.toLowerCase().replace(/\s+/g, '-')}-${input.planName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'plan'}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -55,8 +55,8 @@ export function downloadTaxCsv(input: TaxInput): void {
 export function downloadTaxJson(input: TaxInput): void {
   const comp = compareTaxRegimes(input);
   const payload = {
-    financialYear: 'FY 2025-26',
-    assessmentYear: 'AY 2026-27',
+    financialYear: comp.financialYear,
+    assessmentYear: comp.assessmentYear,
     exportedAt: new Date().toISOString(),
     input,
     summary: {
@@ -71,7 +71,7 @@ export function downloadTaxJson(input: TaxInput): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `tax-snapshot-fy2025-26.json`;
+  a.download = `taxwise-snapshot-${comp.financialYear.toLowerCase().replace(/\s+/g, '-')}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

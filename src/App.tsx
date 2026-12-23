@@ -11,7 +11,19 @@ import {
   testConnection,
   type SavedTaxPlan,
 } from './firebase';
-import { compareTaxRegimes, DEFAULT_TAX_INPUT, formatINR, type TaxInput } from './lib/taxEngine';
+import {
+  compareTaxRegimes,
+  DEFAULT_TAX_INPUT,
+  formatINR,
+  type FinancialYear,
+  type TaxInput,
+} from './lib/taxEngine';
+import {
+  loadRecentHistory,
+  pushRecentHistory,
+  clearRecentHistory,
+  type HistoryEntry,
+} from './lib/historyStore';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { OverviewView } from './components/OverviewView';
 import { CalculatorView } from './components/CalculatorView';
@@ -22,10 +34,10 @@ import { TaxGuideView } from './components/TaxGuideView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 const SECTION_TITLES: Record<NavSection, string> = {
-  overview: 'Overview',
+  overview: 'Dashboard',
   calculator: 'Tax Calculator',
   optimiser: 'Optimiser',
-  advisor: 'AI Advisor',
+  advisor: 'TaxWise AI Chat',
   reports: 'Saved & Reports',
   guide: 'Tax Guide',
 };
@@ -35,6 +47,7 @@ function WorkspaceApp() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [taxInput, setTaxInput] = useState<TaxInput>(DEFAULT_TAX_INPUT);
+  const [recentHistory, setRecentHistory] = useState<HistoryEntry[]>(() => loadRecentHistory());
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -46,6 +59,26 @@ function WorkspaceApp() {
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const comparison = useMemo(() => compareTaxRegimes(taxInput), [taxInput]);
+
+  // Debounced safe local history tracking
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const updated = pushRecentHistory({
+        planName: taxInput.planName,
+        financialYear: comparison.financialYear,
+        grossTotalIncome: comparison.newRegime.grossTotalIncome,
+        newRegimeTax: comparison.newRegime.totalTaxPayable,
+        oldRegimeTax: comparison.oldRegime.totalTaxPayable,
+        recommendedRegime: comparison.recommendedRegime,
+        taxSavings: comparison.taxSavings,
+        snapshot: taxInput,
+      });
+      if (updated.length > 0) {
+        setRecentHistory(updated);
+      }
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [taxInput, comparison]);
 
   const showNotice = useCallback((type: 'ok' | 'err', text: string) => {
     setNotice({ type, text });
@@ -132,10 +165,13 @@ function WorkspaceApp() {
   const handleLoadPlan = (plan: SavedTaxPlan) => {
     setTaxInput({
       planName: plan.planName,
+      financialYear: plan.financialYear === 'FY 2024-25' ? 'FY 2024-25' : 'FY 2025-26',
       ageCategory: plan.ageCategory,
       isSalaried: plan.isSalaried,
       employmentSector: plan.employmentSector,
       cityType: plan.cityType,
+      isResident: true,
+      hasSpecialRateIncome: false,
       basicSalary: plan.basicSalary,
       hraReceived: plan.hraReceived,
       specialAllowances: plan.specialAllowances,
@@ -160,6 +196,28 @@ function WorkspaceApp() {
     setActiveSection('overview');
     showNotice('ok', `Loaded "${plan.planName}".`);
   };
+
+  const handleChangeFinancialYear = useCallback(
+    (fy: FinancialYear) => {
+      setTaxInput((prev) => ({ ...prev, financialYear: fy }));
+      showNotice('ok', `Switched tax rules to ${fy}.`);
+    },
+    [showNotice]
+  );
+
+  const handleRestoreHistory = useCallback(
+    (entry: HistoryEntry) => {
+      setTaxInput(entry.snapshot);
+      showNotice('ok', `Restored calculation: ${entry.planName}.`);
+    },
+    [showNotice]
+  );
+
+  const handleClearHistory = useCallback(() => {
+    clearRecentHistory();
+    setRecentHistory([]);
+    showNotice('ok', 'Recent local history cleared.');
+  }, [showNotice]);
 
   const handleDeletePlan = async (planId: string) => {
     if (!user) return;
@@ -191,6 +249,8 @@ function WorkspaceApp() {
         authBusy={authBusy}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
+        financialYear={comparison.financialYear}
+        assessmentYear={comparison.assessmentYear}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -206,7 +266,7 @@ function WorkspaceApp() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0 whitespace-nowrap">
-              <span className="text-slate-500 hidden sm:inline">FY 2025–26</span>
+              <span className="text-slate-500 hidden sm:inline">{comparison.financialYear}</span>
               <span className="text-slate-300 hidden sm:inline" aria-hidden="true">/</span>
               <span className="font-medium text-slate-900 truncate">
                 {SECTION_TITLES[activeSection]}
@@ -258,15 +318,19 @@ function WorkspaceApp() {
         )}
 
         {/* Main Viewport */}
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8 border-[#0f0f2b]">
           {activeSection === 'overview' && (
             <OverviewView
               input={taxInput}
               comparison={comparison}
+              recentHistory={recentHistory}
               onSelectPersona={(persona) => {
                 setTaxInput(persona);
                 showNotice('ok', `Loaded sample scenario: ${persona.planName}.`);
               }}
+              onChangeFinancialYear={handleChangeFinancialYear}
+              onRestoreHistory={handleRestoreHistory}
+              onClearHistory={handleClearHistory}
               onNavigate={setActiveSection}
             />
           )}
@@ -276,6 +340,7 @@ function WorkspaceApp() {
               input={taxInput}
               comparison={comparison}
               onChange={setTaxInput}
+              onNavigate={setActiveSection}
             />
           )}
 
@@ -322,7 +387,7 @@ function WorkspaceApp() {
         </main>
 
         <footer className="px-4 sm:px-8 py-5 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print">
-          <span>Tax Saving Assistant · FY 2025–26 (AY 2026–27) Indian Income Tax Planning</span>
+          <span>TaxWise AI · {comparison.financialYear} ({comparison.assessmentYear}) Indian Income Tax Planning</span>
           <span>Educational estimates only · Verify with a Chartered Accountant before filing ITR</span>
         </footer>
       </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -38,6 +38,24 @@ export function OptimiserView({ input, comparison, onApply, onOpenAdvisor }: Opt
     sec24bHomeLoanInterest: input.sec24bHomeLoanInterest,
   });
   const [appliedFlash, setAppliedFlash] = useState(false);
+
+  useEffect(() => {
+    setSimDelta({
+      sec80C: input.sec80C,
+      sec80CCD1B: input.sec80CCD1B,
+      sec80CCD2: input.sec80CCD2,
+      sec80DSelf: input.sec80DSelf,
+      sec80DParents: input.sec80DParents,
+      sec24bHomeLoanInterest: input.sec24bHomeLoanInterest,
+    });
+  }, [
+    input.sec80C,
+    input.sec80CCD1B,
+    input.sec80CCD2,
+    input.sec80DSelf,
+    input.sec80DParents,
+    input.sec24bHomeLoanInterest,
+  ]);
 
   const employerNpsCapNew = getEmployerNpsCap(input, 'new');
   const { selfCap, parentsCap } = getHealthInsuranceCaps(input);
